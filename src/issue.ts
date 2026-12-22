@@ -14,7 +14,7 @@ export interface Issue {
 /** The few GitHub calls that are needed, so that the tests can stand in for them. */
 export interface GitHub {
   isPublic(): Promise<boolean>;
-  /** Open issues that carry our label. */
+  /** Open issues that may be ours. */
   openIssues(): Promise<Issue[]>;
   create(title: string, body: string): Promise<number>;
   update(number: number, title: string, body: string): Promise<void>;
@@ -27,7 +27,15 @@ export type Outcome = { action: "none" | "created" | "updated" | "kept" | "close
 /** Keeps exactly one open issue in step with the report. */
 export async function syncIssue(report: Report, level: Level, github: GitHub): Promise<Outcome> {
   const alerts = atLeast(report.findings, level);
-  const existing = (await github.openIssues()).find((issue) => issue.body.includes(MARKER));
+  const ours = (await github.openIssues())
+    .filter((issue) => issue.body.includes(MARKER))
+    .sort((a, b) => a.number - b.number);
+  const [existing, ...extras] = ours;
+  // GitHub lists a new issue only after some seconds, so two quick runs can open one each.
+  for (const extra of extras) {
+    await github.comment(extra.number, `Duplicate of #${existing!.number}. Closing.`);
+    await github.close(extra.number);
+  }
 
   if (!alerts.length) {
     if (!existing) return { action: "none" };

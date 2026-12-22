@@ -2000,7 +2000,12 @@ var MARKER = "<!-- dnslapse:report -->";
 var IDS = /<!-- dnslapse:ids ([^>]*) -->/;
 async function syncIssue(report, level, github) {
   const alerts = atLeast(report.findings, level);
-  const existing = (await github.openIssues()).find((issue) => issue.body.includes(MARKER));
+  const ours = (await github.openIssues()).filter((issue) => issue.body.includes(MARKER)).sort((a, b) => a.number - b.number);
+  const [existing, ...extras] = ours;
+  for (const extra of extras) {
+    await github.comment(extra.number, `Duplicate of #${existing.number}. Closing.`);
+    await github.close(extra.number);
+  }
   if (!alerts.length) {
     if (!existing) return { action: "none" };
     const unsure = stillUnsure(report, idsIn(existing.body));
@@ -2071,11 +2076,9 @@ function githubClient(env2) {
       return (await call("GET", "")).private !== true;
     },
     async openIssues() {
-      const issues = await call(
-        "GET",
-        `/issues?state=open&per_page=100&labels=${LABEL2}`
-      );
-      return issues.filter((i) => !i.pull_request).map((i) => ({ number: i.number, body: i.body ?? "" }));
+      const listed = await call("GET", `/issues?state=open&per_page=100&labels=${LABEL2}`);
+      const current = await Promise.all(listed.map((issue) => call("GET", `/issues/${issue.number}`)));
+      return current.filter((issue) => issue.state === "open" && !issue.pull_request).map((issue) => ({ number: issue.number, body: issue.body ?? "" }));
     },
     async create(title, body) {
       return (await call("POST", "/issues", { title, body, labels: [LABEL2] })).number;

@@ -52,6 +52,16 @@ describe("the GitHub issue", () => {
     expect(log).toHaveLength(1);
   });
 
+  it("cleans up when two quick runs opened an issue each", async () => {
+    const { github, log, issues } = fakeGitHub();
+    const bad = await report({ "one.com": lapsing });
+    await syncIssue(bad, "warning", github);
+    issues.unshift({ number: 9, body: issues[0]!.body });
+    expect(await syncIssue(bad, "warning", github)).toEqual({ action: "updated", issue: 7 });
+    expect(issues.map((issue) => issue.number)).toEqual([7]);
+    expect(log).toContain("comment Duplicate of #7. Closing.");
+  });
+
   it("leaves other issues alone", async () => {
     const { github, issues } = fakeGitHub({ issues: [{ number: 3, body: "Something else" }] });
     await syncIssue(await report({ "one.com": lapsing }), "warning", github);

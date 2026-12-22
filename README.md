@@ -48,6 +48,7 @@ on:
 permissions:
   contents: read
   issues: write
+concurrency: dnslapse
 jobs:
   check:
     runs-on: ubuntu-latest

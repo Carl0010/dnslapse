@@ -1,4 +1,4 @@
-import { type GitHub, type Issue, LABEL } from "./issue.ts";
+import { type GitHub, LABEL } from "./issue.ts";
 
 /** Talks to the GitHub REST API with the token that the workflow provides. */
 export function githubClient(env: { token: string; repository: string; apiUrl: string }): GitHub {
@@ -27,10 +27,14 @@ export function githubClient(env: { token: string; repository: string; apiUrl: s
       return (await call<{ private: boolean }>("GET", "")).private !== true;
     },
     async openIssues() {
-      const issues = await call<Array<Issue & { body: string | null; pull_request?: unknown }>>(
-        "GET", `/issues?state=open&per_page=100&labels=${LABEL}`,
-      );
-      return issues.filter((i) => !i.pull_request).map((i) => ({ number: i.number, body: i.body ?? "" }));
+      type Listed = { number: number; state: string; body: string | null; pull_request?: unknown };
+      const listed = await call<Listed[]>("GET", `/issues?state=open&per_page=100&labels=${LABEL}`);
+      // The list runs some seconds behind and can still name an issue that was just closed.
+      // An alert written there would reach nobody, so ask about each issue directly.
+      const current = await Promise.all(listed.map((issue) => call<Listed>("GET", `/issues/${issue.number}`)));
+      return current
+        .filter((issue) => issue.state === "open" && !issue.pull_request)
+        .map((issue) => ({ number: issue.number, body: issue.body ?? "" }));
     },
     async create(title, body) {
       return (await call<{ number: number }>("POST", "/issues", { title, body, labels: [LABEL] })).number;
