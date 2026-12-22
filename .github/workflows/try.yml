@@ -6,6 +6,10 @@ on:
       domains:
         description: Domains to check, separated by spaces
         required: true
+      allow-public:
+        description: Allow a report in a public repository. Use made-up domains only
+        type: boolean
+        default: false
 permissions:
   contents: read
   issues: write
@@ -18,3 +22,4 @@ jobs:
       - uses: ./
         with:
           domains: ${{ inputs.domains }}
+          allow-public: ${{ inputs.allow-public }}
