@@ -7,7 +7,7 @@ Your DNS points at other companies: an email service in your SPF record, a DMARC
 `dnslapse` finds every outside domain you rely on and tells you when one is slipping away.
 
 ```console
-$ npx dnslapse acme.example
+$ npx github:Carl0010/dnslapse acme.example
 
 Checked 1 name and 5 outside domains behind it: 1 critical, 1 warning.
 
@@ -96,6 +96,12 @@ It also checks your own domains, and warns 30 days before they expire.
 A renewal date that is merely close is only a notice for outside domains, because nearly all of them are renewed. In a live run on 121 well-known organisations, none of the 358 outside domains behind them caused a critical finding or a warning.
 
 ## Command line
+
+Run it without installing through `npx github:Carl0010/dnslapse`, or install it once:
+
+```
+npm install -g github:Carl0010/dnslapse
+```
 
 ```
 dnslapse example.com shop.example.com
