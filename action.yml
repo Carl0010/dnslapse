@@ -1,0 +1,33 @@
+name: dnslapse
+description: Opens an issue when a domain your email, website or DNS relies on is about to be lost.
+author: Chandan Aggarwal
+branding:
+  icon: clock
+  color: orange
+inputs:
+  domains:
+    description: Your domains, one per line. Add subdomains that point at a vendor.
+    default: ""
+  file:
+    description: A file in the repository with one domain per line, instead of or as well as "domains".
+    default: ""
+  ignore:
+    description: Outside domains that you have looked at and accept, one per line.
+    default: ""
+  level:
+    description: "The lowest level that opens an issue: critical, warning or notice."
+    default: warning
+  allow-public:
+    description: Set to true to allow reports in a public repository, where strangers can read them.
+    default: "false"
+  token:
+    description: The token used to write the issue.
+    default: ${{ github.token }}
+outputs:
+  findings:
+    description: How many findings the report has, at any level.
+  issue:
+    description: The number of the issue, when there is one.
+runs:
+  using: node24
+  main: dist/action.js

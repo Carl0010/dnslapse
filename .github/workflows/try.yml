@@ -1,0 +1,19 @@
+# Runs the Action from this repository by hand, to see what it does with a real issue.
+name: Try the Action
+on:
+  workflow_dispatch:
+    inputs:
+      domains:
+        description: Domains to check, separated by spaces
+        required: true
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          domains: ${{ inputs.domains }}

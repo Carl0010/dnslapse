@@ -1,0 +1,49 @@
+{
+  "name": "dnslapse",
+  "version": "0.1.0",
+  "description": "Early warning when a domain your email, website or DNS relies on is about to be lost.",
+  "keywords": [
+    "dns",
+    "domain",
+    "expiry",
+    "spf",
+    "dmarc",
+    "rdap",
+    "takeover",
+    "security",
+    "github-action"
+  ],
+  "license": "MIT",
+  "author": "Chandan Aggarwal",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Carl0010/dnslapse.git"
+  },
+  "type": "module",
+  "bin": {
+    "dnslapse": "dist/cli.js"
+  },
+  "files": [
+    "dist/cli.js",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_LICENSES.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node build.mjs",
+    "check": "npm run typecheck && npm test && npm run build",
+    "prepublishOnly": "npm run check"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2",
+    "tldts": "^7.6.10",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

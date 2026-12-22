@@ -1,0 +1,17 @@
+name: dnslapse
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Carl0010/dnslapse@v0
+        with:
+          domains: |
+            example.com
+            shop.example.com
