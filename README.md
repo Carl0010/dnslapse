@@ -97,11 +97,7 @@ A renewal date that is merely close is only a notice for outside domains, becaus
 
 ## Command line
 
-Run it without installing through `npx github:Carl0010/dnslapse`, or install it once:
-
-```
-npm install -g github:Carl0010/dnslapse
-```
+Below, `dnslapse` is short for `npx github:Carl0010/dnslapse`.
 
 ```
 dnslapse example.com shop.example.com
